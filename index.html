@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Volleyball Move Tier List</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a fixed tier board (S to F) on top, the unranked move pool below. Tap a move, then tap a tier. */
+:root{
+  --bg:#f6f5f2; --fg:#16181d; --muted:#5d6370; --card:#ffffff; --line:#d9d8d3;
+  --accent:#e4572e; --accent-fg:#ffffff; --chip:#ffffff; --chip-line:#c9c8c2; --sel:#16181d;
+  --tS:#ff7f7f; --tA:#ffbf7f; --tB:#ffdf7f; --tC:#bfff7f; --tD:#7fffff; --tF:#7fbfff; --tfg:#16181d;
+  --display:'Archivo','Helvetica Neue',Arial,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111318; --fg:#eeeeea; --muted:#9aa0ad; --card:#1a1d24; --line:#2c303a;
+  --accent:#ff7a50; --accent-fg:#16181d; --chip:#232733; --chip-line:#3a3f4d; --sel:#eeeeea;
+  --tS:#d95f5f; --tA:#d9954f; --tB:#d9bc4f; --tC:#8fd04f; --tD:#4fc7c7; --tF:#4f8fd0; --tfg:#111318; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111318; --fg:#eeeeea; --muted:#9aa0ad; --card:#1a1d24; --line:#2c303a;
+  --accent:#ff7a50; --accent-fg:#16181d; --chip:#232733; --chip-line:#3a3f4d; --sel:#eeeeea;
+  --tS:#d95f5f; --tA:#d9954f; --tB:#d9bc4f; --tC:#8fd04f; --tD:#4fc7c7; --tF:#4f8fd0; --tfg:#111318; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance;text-transform:lowercase}
+.sub{color:var(--muted);margin:0 0 20px;max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.hint{flex:1 1 220px;min-width:0;color:var(--muted);font-size:14px}
+button{font:inherit;font-weight:600;border:1px solid var(--chip-line);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:8px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button:focus-visible,.chip:focus-visible,.row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.board{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.tier{display:flex;border-bottom:1px solid var(--line);min-height:64px}
+.tier:last-child{border-bottom:0}
+.label{flex:0 0 64px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:26px;color:var(--tfg)}
+.cells{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px;align-content:flex-start;cursor:pointer}
+.cells.over,.pool.over{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.chip{font-weight:500;font-size:14px;padding:6px 10px;border:1px solid var(--chip-line);background:var(--chip);color:var(--fg);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.chip.sel{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+h2{font-family:var(--display);font-size:18px;margin:28px 0 8px}
+.pool{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px dashed var(--chip-line);border-radius:10px;min-height:64px}
+.group{width:100%;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:6px}
+.group:first-child{margin-top:0}
+.out{margin-top:16px;display:none}
+.out textarea{width:100%;min-height:150px;font:inherit;font-size:14px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+.foot{margin-top:28px;color:var(--muted);font-size:13px}
+@media (max-width:480px){.label{flex-basis:48px;font-size:22px}}
+@media (prefers-reduced-motion:no-preference){.chip{transition:background .12s}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <h1>which volleyball move is actually s tier?</h1>
+  <p class="sub">Make your own tier list for the moves in the video. The moves are fixed, so all you do is decide where each one goes.</p>
+
+  <div class="bar">
+    <div class="hint" id="hint">Tap a move, then tap the tier row you want it in. On a computer you can also drag.</div>
+    <button id="copy" class="primary">Copy my list</button>
+    <button id="reset">Reset</button>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <h2>Unranked moves</h2>
+  <div class="pool" id="pool"></div>
+
+  <div class="out" id="out">
+    <h2>Your list</h2>
+    <textarea id="txt" readonly></textarea>
+  </div>
+
+  <p class="foot">Your list is saved only in this browser. Paste it in the comments and I'll argue with you about it.</p>
+</div>
+
+<script>
+const GROUPS=[
+ ['Serves',['Jump float serve','Float serve','Jump serve']],
+ ['Attacks',['Slide','Pipe','Set or dump','Down ball','Free ball','Swipe','Pulling the block','Cross-court','Line shot','Tip']],
+ ['Setting',['Jump set','Shoot set','Red','1 ball','Bump set','2 ball','Hut','4 ball','5 ball','Bic','Back 2','Back 1']],
+ ['Defense',['Dive','Pancake','Floor slide','Praying']],
+ ['Blocking',['Stuff block','Soft block','Windshield wiper block']],
+ ['Anime moves',['Free quick','Synchronized attack','Rolling thunder','Joust']]
+];
+const TIERS=['S','A','B','C','D','F'], KEY='vb-tier-list-v1';
+const MOVES=GROUPS.flatMap(g=>g[1]);
+let place={}; // move -> tier letter
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const m in s)if(MOVES.includes(m)&&TIERS.includes(s[m]))place[m]=s[m];}catch(e){}
+let sel=null;
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(place));}catch(e){}}
+function chip(m){
+  const b=document.createElement('button');b.type='button';b.className='chip'+(sel===m?' sel':'');b.textContent=m;b.draggable=true;
+  b.onclick=e=>{e.stopPropagation();sel=sel===m?null:m;render();};
+  b.ondragstart=e=>{e.dataTransfer.setData('text/plain',m);sel=null;};
+  return b;
+}
+function drop(el,tier){
+  el.ondragover=e=>{e.preventDefault();el.classList.add('over');};
+  el.ondragleave=()=>el.classList.remove('over');
+  el.ondrop=e=>{e.preventDefault();el.classList.remove('over');const m=e.dataTransfer.getData('text/plain');if(MOVES.includes(m))put(m,tier);};
+  el.onclick=()=>{if(sel)put(sel,tier);};
+}
+function put(m,tier){if(tier)place[m]=tier;else delete place[m];sel=null;save();render();}
+function render(){
+  const board=$('board');board.innerHTML='';
+  TIERS.forEach(t=>{
+    const row=document.createElement('div');row.className='tier';
+    const l=document.createElement('div');l.className='label';l.textContent=t;l.style.background='var(--t'+t+')';
+    const c=document.createElement('div');c.className='cells';c.setAttribute('aria-label','Tier '+t);
+    MOVES.filter(m=>place[m]===t).forEach(m=>c.appendChild(chip(m)));
+    drop(c,t);row.append(l,c);board.appendChild(row);
+  });
+  const pool=$('pool');pool.innerHTML='';
+  GROUPS.forEach(([g,list])=>{
+    const rest=list.filter(m=>!place[m]);if(!rest.length)return;
+    const h=document.createElement('div');h.className='group';h.textContent=g;pool.appendChild(h);
+    rest.forEach(m=>pool.appendChild(chip(m)));
+  });
+  if(!MOVES.some(m=>!place[m])){const d=document.createElement('div');d.className='hint';d.textContent='Everything is ranked. Hit Copy my list and share it.';pool.appendChild(d);}
+  drop(pool,null);
+  $('hint').textContent=sel?('Now tap a tier for "'+sel+'". Tap the move again to cancel.'):'Tap a move, then tap the tier row you want it in. On a computer you can also drag.';
+}
+function listText(){
+  return 'My volleyball move tier list:\n'+TIERS.map(t=>t+': '+(MOVES.filter(m=>place[m]===t).join(', ')||'-')).join('\n')
+    +(MOVES.some(m=>!place[m])?'\nUnranked: '+MOVES.filter(m=>!place[m]).join(', '):'');
+}
+$('copy').onclick=async()=>{
+  const t=listText();$('txt').value=t;$('out').style.display='block';
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied!';}
+  catch(e){$('txt').focus();$('txt').select();$('copy').textContent='Select and copy below';}
+  setTimeout(()=>$('copy').textContent='Copy my list',2000);
+};
+$('reset').onclick=()=>{place={};sel=null;save();$('out').style.display='none';render();};
+render();
+</script>
+</body>
+</html>
